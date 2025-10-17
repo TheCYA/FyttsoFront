@@ -1,95 +1,113 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client"
+import { useUser } from "@/context/UserContextet";
+import "./home.css";
+import { DragEvent, useState } from "react";
+
+interface Product {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  status: "pre-sale" | "sale" | "sold-out";
+}
+
+const firstStatus: Product[] = [
+  {
+    id: 1,
+    title: "Producto 1",
+    description: "Descripción del Producto 1",
+    price: 299,
+    status: "pre-sale"
+  },
+  {
+    id: 2,
+    title: "Producto 2",
+    description: "Descripción del Producto 2",
+    price: 159,
+    status: "pre-sale"
+  },
+  {
+    id: 3,
+    title: "Producto 3",
+    description: "Descripción del Producto 2",
+    price: 799,
+    status: "pre-sale"
+  },
+  {
+    id: 4,
+    title: "Producto 4",
+    description: "Descripción del Producto 4",
+    price: 99,
+    status: "pre-sale"
+  },
+];
+
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const { user } = useUser();
+  const heroImage = user?.heroImage !== "default" ? user?.heroImage : "/default-hero.jpg";
+  const [products, setProducts] = useState<Product[]>(firstStatus);
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+  function getProductsByStatus(status: Product["status"]): Product[] {
+    return products.filter(p => p.status === status);
+  }
+
+  function handleDragStart(event: DragEvent<HTMLElement>, item: Product): void {
+    event.dataTransfer.clearData();
+    event.dataTransfer.setData("itemId", item.id.toString());
+  }
+
+  function handleDragOver(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+  }
+
+  function handleDrop(event: DragEvent<HTMLElement>, status: Product["status"]): void {
+    const itemId = event.dataTransfer.getData("itemId");
+    console.log(itemId)
+    setProducts(prev => prev.map(p => p.id.toString() === itemId ? { ...p, status: status } : p));
+  }
+
+  return (
+    <main style={{ backgroundImage: `url(${heroImage})` }}>
+      <div className="hero-content">
+        <h1 className="hero-title">Prueba FYTTSO</h1>
+      </div>
+      <section className="drag-drop">
+        <h2>Muestra de drag and drop</h2>
+        <section className="wrapper">
+          <section className="drop-area pre-sale" onDrop={(e) => handleDrop(e, "pre-sale")} onDragOver={(e) => handleDragOver(e)}>
+            <h3>Articulos en Preventa</h3>
+            {getProductsByStatus("pre-sale").map(product => (
+              <article className="drop-item" key={product.id} draggable onDragStart={(event) => handleDragStart(event, product)}>
+                <h3><strong>{product.title}</strong></h3>
+                <p>{product.description}</p>
+                <p>${product.price}</p>
+              </article>
+            ))}
+          </section>
+          <section className="drop-area sale" onDrop={(e) => handleDrop(e, "sale")} onDragOver={(e) => handleDragOver(e)}>
+            <h3>Articulos en Venta</h3>
+            {getProductsByStatus("sale").map(product => (
+              <article className="drop-item" key={product.id} draggable onDragStart={(event) => handleDragStart(event, product)}>
+                <h3><strong>{product.title}</strong></h3>
+                <p>{product.description}</p>
+                <p>${product.price}</p>
+              </article>
+            ))}
+          </section>
+          <section className="drop-area sold-out" onDrop={(e) => handleDrop(e, "sold-out")} onDragOver={(e) => handleDragOver(e)}>
+            <h3>Articulos Agotados</h3>
+            {getProductsByStatus("sold-out").map(product => (
+              <article className="drop-item" key={product.id} draggable onDragStart={(event) => handleDragStart(event, product)}>
+                <h3><strong>{product.title}</strong></h3>
+                <p>{product.description}</p>
+                <p>${product.price}</p>
+              </article>
+            ))}
+          </section>
+        </section>
+
+      </section>
+    </main>
   );
 }

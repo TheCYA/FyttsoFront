@@ -1,0 +1,24 @@
+header{
+    position: sticky;
+    top: 1rem;
+    background-color: rgb(54, 14, 113);
+    width: 90dvw;
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2rem;
+    border-radius:1rem;
+    color: white;
+}
+header .home img{
+    max-height: 40px;
+    width: auto;
+}
+header .account{
+    position: relative;
+}
+header a{
+    color: white;
+    text-decoration: none;
+}
